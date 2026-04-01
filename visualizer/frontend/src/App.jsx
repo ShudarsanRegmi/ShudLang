@@ -76,7 +76,39 @@ export default function App() {
     if (!pipeline) return null
 
     if (activePhase === 'lexical') {
-      return <PhasePanel title="Lexical Tokens" lines={pipeline.lexical.map((t) => `${t.kind}(${t.value}) @ ${t.line}:${t.col}`)} />
+      const tokenLines = pipeline.lexical.map((t) => `${t.kind}(${t.value}) @ ${t.line}:${t.col}`)
+      const tokenCounts = pipeline.lexical.reduce((acc, token) => {
+        acc[token.kind] = (acc[token.kind] || 0) + 1
+        return acc
+      }, {})
+      const tokenCountRows = Object.entries(tokenCounts).sort(([a], [b]) => a.localeCompare(b))
+
+      return (
+        <div className="lexical-view">
+          <PhasePanel title="Lexical Tokens" lines={tokenLines} />
+          <section className="phase-panel token-counts-panel">
+            <h3>Token Type Counts</h3>
+            <div className="token-table-wrap">
+              <table className="token-table">
+                <thead>
+                  <tr>
+                    <th>Token Type</th>
+                    <th>Count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tokenCountRows.map(([kind, count]) => (
+                    <tr key={kind}>
+                      <td>{kind}</td>
+                      <td>{count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      )
     }
     if (activePhase === 'parse') {
       return (
