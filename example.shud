@@ -1,0 +1,14 @@
+# ShudLang demo program
+sthapayati a = 5
+sthapayati b = 2.5
+sthapayati sum = a + b
+sthapayati product = sum * 2
+
+yadi (product > 10) {
+  prakashaya "Sum is:"
+  prakashaya sum
+  prakashaya "Product is:"
+  prakashaya product
+} anyatha {
+  prakashaya "Product is too small"
+}
