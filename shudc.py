@@ -8,6 +8,7 @@ import sys
 from shudlang.codegen import AssemblyEmitter, Evaluator
 from shudlang.ir import IRGenerator
 from shudlang.lexer import LexError, Lexer
+from shudlang.llvm_backend import LLVMBackend
 from shudlang.optimizer import Optimizer
 from shudlang.parser import ParseError, Parser
 from shudlang.semantic import SemanticAnalyzer, SemanticError
@@ -27,6 +28,10 @@ def parse_args() -> argparse.Namespace:
     phase.add_argument("-ir", action="store_true", help="Show three-address code")
     phase.add_argument("-opt", action="store_true", help="Show optimized three-address code")
     phase.add_argument("-code", action="store_true", help="Show final pseudo-assembly and run")
+    phase.add_argument("-llvm", action="store_true", help="Show LLVM IR")
+    phase.add_argument("-llvm-opt", action="store_true", help="Show optimized LLVM IR")
+    phase.add_argument("-native-asm", action="store_true", help="Show native assembly from LLVM llc")
+    phase.add_argument("-run-native", action="store_true", help="Run LLVM-compiled native binary (llc + gcc)")
     parser.add_argument("-v", "--verbose", action="store_true", help="Show full pipeline report")
     parser.add_argument("input", help="Input .shud source file")
     return parser.parse_args()
@@ -53,6 +58,7 @@ def compile_source(source: str):
 
     result = Evaluator().execute(opt_program)
     asm = AssemblyEmitter().emit(opt_ir_program.instructions)
+    llvm = LLVMBackend().build(opt_ir_program.instructions)
 
     return {
         "tokens": tokens,
@@ -62,6 +68,10 @@ def compile_source(source: str):
         "ir": ir_program.instructions,
         "opt_ir": opt_ir_program.instructions,
         "assembly": asm,
+        "llvm_ir": llvm.llvm_ir,
+        "llvm_opt_ir": llvm.llvm_optimized_ir,
+        "native_asm": llvm.native_asm,
+        "native_output": llvm.native_output,
         "result": result,
     }
 
@@ -123,6 +133,19 @@ def main() -> int:
         print_lines("[Program Output]", out["result"].outputs)
         print(f"[Stats]\nConversions: {out['semantic_report'].conversions}")
         return 0
+    if args.llvm:
+        print_lines("[LLVM IR]", out["llvm_ir"])
+        return 0
+    if args.llvm_opt:
+        print_lines("[Optimized LLVM IR]", out["llvm_opt_ir"])
+        return 0
+    if args.native_asm:
+        print_lines("[Native Assembly]", out["native_asm"])
+        return 0
+    if args.run_native:
+        print_lines("[Native Output (llc + gcc)]", out["native_output"])
+        print(f"[Stats]\nConversions: {out['semantic_report'].conversions}")
+        return 0
 
     if args.verbose:
         print("[Lexical]")
@@ -138,6 +161,12 @@ def main() -> int:
         print_lines("[Optimized Intermediate Code]", out["opt_ir"])
         print()
         print_lines("[Final Code]", out["assembly"])
+        print()
+        print_lines("[LLVM IR]", out["llvm_ir"])
+        print()
+        print_lines("[Optimized LLVM IR]", out["llvm_opt_ir"])
+        print()
+        print_lines("[Native Assembly]", out["native_asm"])
         print_lines("[Program Output]", out["result"].outputs)
         print(f"[Stats]\nConversions: {out['semantic_report'].conversions}")
         return 0

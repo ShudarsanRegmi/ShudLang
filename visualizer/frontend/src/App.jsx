@@ -8,7 +8,11 @@ const PHASES = [
   { id: 'semantic', label: 'Semantic' },
   { id: 'ir', label: 'IR (TAC)' },
   { id: 'opt', label: 'Optimized IR' },
-  { id: 'code', label: 'Codegen + Run' },
+  { id: 'code', label: 'Pseudo Assembly' },
+  { id: 'llvm', label: 'LLVM IR' },
+  { id: 'llvmOpt', label: 'LLVM IR (O2)' },
+  { id: 'nativeAsm', label: 'Native ASM' },
+  { id: 'nativeOut', label: 'Native Output' },
 ]
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8000'
@@ -101,6 +105,18 @@ export default function App() {
     }
     if (activePhase === 'code') {
       return <PhasePanel title="Pseudo Assembly" lines={pipeline.finalCode} />
+    }
+    if (activePhase === 'llvm') {
+      return <PhasePanel title="LLVM IR" lines={pipeline.llvmIr} language="txt" />
+    }
+    if (activePhase === 'llvmOpt') {
+      return <PhasePanel title="Optimized LLVM IR (opt -O2)" lines={pipeline.llvmOptimizedIr} language="txt" />
+    }
+    if (activePhase === 'nativeAsm') {
+      return <PhasePanel title="Native Assembly (llc)" lines={pipeline.nativeAsm} language="txt" />
+    }
+    if (activePhase === 'nativeOut') {
+      return <PhasePanel title="Native Output (llc + gcc)" lines={pipeline.nativeOutput} />
     }
     return null
   }, [pipeline, activePhase])

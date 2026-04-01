@@ -13,6 +13,7 @@ if ROOT_DIR not in sys.path:
 from shudlang.codegen import AssemblyEmitter, Evaluator
 from shudlang.ir import IRGenerator
 from shudlang.lexer import Lexer
+from shudlang.llvm_backend import LLVMBackend
 from shudlang.optimizer import Optimizer
 from shudlang.parser import Parser
 from shudlang.semantic import SemanticAnalyzer
@@ -60,6 +61,7 @@ def compile_pipeline(source: str) -> Dict[str, Any]:
 
     run_result = Evaluator().execute(opt_program)
     asm = AssemblyEmitter().emit(opt_ir.instructions)
+    llvm = LLVMBackend().build(opt_ir.instructions)
 
     return {
         "lexical": [_token_to_dict(token) for token in tokens if token.kind not in {"NEWLINE", "EOF"}],
@@ -74,6 +76,10 @@ def compile_pipeline(source: str) -> Dict[str, Any]:
         "ir": ir.instructions,
         "optimizedIr": opt_ir.instructions,
         "finalCode": asm,
+        "llvmIr": llvm.llvm_ir,
+        "llvmOptimizedIr": llvm.llvm_optimized_ir,
+        "nativeAsm": llvm.native_asm,
+        "nativeOutput": llvm.native_output,
         "output": run_result.outputs,
         "stats": {
             "conversions": sem_report.conversions,
