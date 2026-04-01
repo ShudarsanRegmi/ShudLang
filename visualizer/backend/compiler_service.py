@@ -11,6 +11,7 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from shudlang.codegen import AssemblyEmitter, Evaluator
+from shudlang.c_transpiler import CTranspiler
 from shudlang.ir import IRGenerator
 from shudlang.lexer import Lexer
 from shudlang.optimizer import Optimizer
@@ -60,6 +61,10 @@ def compile_pipeline(source: str) -> Dict[str, Any]:
 
     run_result = Evaluator().execute(opt_program)
     asm = AssemblyEmitter().emit(opt_ir.instructions)
+    
+    # Generate C code
+    c_code = CTranspiler().transpile(opt_ir.instructions)
+    c_lines = c_code.split('\n')
 
     return {
         "lexical": [_token_to_dict(token) for token in tokens if token.kind not in {"NEWLINE", "EOF"}],
@@ -73,6 +78,7 @@ def compile_pipeline(source: str) -> Dict[str, Any]:
         },
         "ir": ir.instructions,
         "optimizedIr": opt_ir.instructions,
+        "c": c_lines,
         "finalCode": asm,
         "output": run_result.outputs,
         "stats": {
