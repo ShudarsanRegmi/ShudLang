@@ -31,7 +31,7 @@ def parse_args() -> argparse.Namespace:
     phase.add_argument("-sem", action="store_true", help="Show semantic analysis and promotions")
     phase.add_argument("-ir", action="store_true", help="Show three-address code")
     phase.add_argument("-opt", action="store_true", help="Show optimized three-address code")
-    phase.add_argument("-code", action="store_true", help="Show final pseudo-assembly and run")
+    phase.add_argument("-asm", action="store_true", help="Show pseudo-assembly (legacy)")
     phase.add_argument("-c", action="store_true", help="Show generated C code")
     parser.add_argument("-exec-c", action="store_true", help="Compile C code with gcc and run")
     parser.add_argument("-v", "--verbose", action="store_true", help="Show full pipeline report")
@@ -186,10 +186,8 @@ def main() -> int:
     if args.opt:
         print_lines("[Optimized Intermediate Code]", out["opt_ir"])
         return 0
-    if args.code:
-        print_lines("[Final Code]", out["assembly"])
-        print_lines("[Program Output]", out["result"].outputs)
-        print(f"[Stats]\nConversions: {out['semantic_report'].conversions}")
+    if args.asm:
+        print_lines("[Pseudo-Assembly]", out["assembly"])
         return 0
     if args.c:
         print_lines("[Generated C Code]", out["c_code"].split('\n'))
@@ -221,9 +219,10 @@ def main() -> int:
         print()
         print_lines("[Optimized Intermediate Code]", out["opt_ir"])
         print()
+        print_lines("[Pseudo-Assembly]", out["assembly"])
+        print()
         print_lines("[Generated C Code]", out["c_code"].split('\n'))
         print()
-        print_lines("[Final Code]", out["assembly"])
         print_lines("[Program Output]", out["result"].outputs)
         print(f"[Stats]\nConversions: {out['semantic_report'].conversions}")
         return 0

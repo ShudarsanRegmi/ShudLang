@@ -5,11 +5,19 @@ import PhasePanel from './components/PhasePanel'
 const PHASES = [
   { id: 'lexical', label: 'Lexical' },
   { id: 'parse', label: 'Parse Tree' },
-  { id: 'semantic', label: 'Semantic' },
+  { id: 'symbols', label: 'Symbols' },
+  { id: 'conversions', label: 'Conversions' },
   { id: 'ir', label: 'IR (TAC)' },
   { id: 'opt', label: 'Optimized IR' },
+  { id: 'asm', label: 'Assembly' },
   { id: 'c', label: 'C Code' },
-  { id: 'code', label: 'Codegen + Run' },
+  { id: 'c_pre', label: 'C Preprocessed' },
+  { id: 'x86', label: 'x86-64 (-O0)' },
+  { id: 'x86_o2', label: 'x86-64 (-O2)' },
+  { id: 'x86_o3', label: 'x86-64 (-O3)' },
+  { id: 'obj', label: 'Object (Hex)' },
+  { id: 'symbols_obj', label: 'Symbols' },
+  { id: 'output', label: 'Output' },
 ]
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8000'
@@ -86,25 +94,57 @@ export default function App() {
         </div>
       )
     }
-    if (activePhase === 'semantic') {
-      return (
-        <div className="phase-panels">
-          <PhasePanel title="Type Symbols" lines={pipeline.semantic.symbols} language="json" />
-          <PhasePanel title="Promotion Logs" lines={pipeline.semantic.conversionLogs} />
-        </div>
-      )
+    if (activePhase === 'symbols') {
+      const symbols = Object.entries(pipeline.semantic.symbols || {}).map(([name, type]) => `${name}: ${type}`)
+      return <PhasePanel title="Type Symbol Table" lines={symbols} />
+    }
+    if (activePhase === 'conversions') {
+      const conversionData = [
+        `Total Conversions: ${pipeline.semantic.conversions}`,
+        '',
+        ...pipeline.semantic.conversionLogs
+      ]
+      return <PhasePanel title="Type Promotions" lines={conversionData} />
     }
     if (activePhase === 'ir') {
-      return <PhasePanel title="Three Address Code" lines={pipeline.ir} />
+      return <PhasePanel title="Three Address Code (TAC)" lines={pipeline.ir} />
     }
     if (activePhase === 'opt') {
       return <PhasePanel title="Optimized TAC" lines={pipeline.optimizedIr} />
     }
+    if (activePhase === 'asm') {
+      return <PhasePanel title="Pseudo-Assembly (Legacy)" lines={pipeline.finalCode} />
+    }
     if (activePhase === 'c') {
       return <PhasePanel title="Generated C Code" lines={pipeline.c} language="c" />
     }
-    if (activePhase === 'code') {
-      return <PhasePanel title="Pseudo Assembly" lines={pipeline.finalCode} />
+    if (activePhase === 'c_pre') {
+      // Filter out line markers from preprocessed output
+      const filtered = pipeline.c_preprocessed.filter(line => !line.startsWith('#')).slice(0, 100)
+      return <PhasePanel title="Preprocessed C (macro-expanded)" lines={filtered} language="c" />
+    }
+    if (activePhase === 'x86') {
+      return <PhasePanel title="x86-64 Assembly (-O0 no optimization)" lines={pipeline.gcc_asm} language="asm" />
+    }
+    if (activePhase === 'x86_o2') {
+      return <PhasePanel title="x86-64 Assembly (-O2 optimize)" lines={pipeline.gcc_asm_o2} language="asm" />
+    }
+    if (activePhase === 'x86_o3') {
+      return <PhasePanel title="x86-64 Assembly (-O3 aggressive)" lines={pipeline.gcc_asm_o3} language="asm" />
+    }
+    if (activePhase === 'obj') {
+      return <PhasePanel title="Object Code (Hex Dump)" lines={pipeline.obj_hexdump} language="plaintext" />
+    }
+    if (activePhase === 'symbols_obj') {
+      return <PhasePanel title="Symbol Table" lines={pipeline.symbol_table} language="plaintext" />
+    }
+    if (activePhase === 'output') {
+      const outputWithStats = [
+        ...pipeline.output,
+        '',
+        `Conversions: ${pipeline.stats.conversions}`
+      ]
+      return <PhasePanel title="Execution Output" lines={outputWithStats} />
     }
     return null
   }, [pipeline, activePhase])
