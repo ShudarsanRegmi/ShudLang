@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import ParseTree from './components/ParseTree'
+import ParseTreeGraph from './components/ParseTreeGraph'
 import PhasePanel from './components/PhasePanel'
 
 const PHASES = [
@@ -72,7 +72,7 @@ export default function App() {
     if (examples[name]) setSource(examples[name])
   }
 
-  const content = useMemo(() => {
+  const mainContent = useMemo(() => {
     if (!pipeline) return null
 
     if (activePhase === 'lexical') {
@@ -80,18 +80,14 @@ export default function App() {
     }
     if (activePhase === 'parse') {
       return (
-        <div className="split-view">
-          <PhasePanel title="Parse Tree (Text)" lines={pipeline.parseTreeText} />
-          <section className="phase-panel">
-            <h3>Parse Tree (Interactive)</h3>
-            <ParseTree tree={pipeline.parseTree} />
-          </section>
+        <div className="graph-container">
+          <ParseTreeGraph tree={pipeline.parseTree} />
         </div>
       )
     }
     if (activePhase === 'semantic') {
       return (
-        <div className="split-view">
+        <div className="phase-panels">
           <PhasePanel title="Type Symbols" lines={pipeline.semantic.symbols} language="json" />
           <PhasePanel title="Promotion Logs" lines={pipeline.semantic.conversionLogs} />
         </div>
@@ -104,12 +100,7 @@ export default function App() {
       return <PhasePanel title="Optimized TAC" lines={pipeline.optimizedIr} />
     }
     if (activePhase === 'code') {
-      return (
-        <div className="split-view">
-          <PhasePanel title="Pseudo Assembly" lines={pipeline.finalCode} />
-          <PhasePanel title="Program Output" lines={pipeline.output} />
-        </div>
-      )
+      return <PhasePanel title="Pseudo Assembly" lines={pipeline.finalCode} />
     }
     return null
   }, [pipeline, activePhase])
@@ -160,12 +151,22 @@ export default function App() {
 
       {error && <section className="error card">{error}</section>}
 
-      <section className="result card">
-        <div className="result-head">
-          <h2>Phase: {PHASES.find((p) => p.id === activePhase)?.label}</h2>
-          <span>Conversions: {pipeline?.stats?.conversions ?? '-'}</span>
+      <section className="result-layout">
+        <div className="result-main card">
+          <div className="result-head">
+            <h2>Phase: {PHASES.find((p) => p.id === activePhase)?.label}</h2>
+            <span>Conversions: {pipeline?.stats?.conversions ?? '-'}</span>
+          </div>
+          {mainContent || <p className="muted">Run compilation to see phase output.</p>}
         </div>
-        {content || <p className="muted">Run compilation to see phase output.</p>}
+        <aside className="result-sidebar card">
+          <h3>Program Output</h3>
+          {pipeline?.output && pipeline.output.length > 0 ? (
+            <pre className="code code-txt">{pipeline.output.join('\n')}</pre>
+          ) : (
+            <p className="muted">No output yet.</p>
+          )}
+        </aside>
       </section>
     </main>
   )
