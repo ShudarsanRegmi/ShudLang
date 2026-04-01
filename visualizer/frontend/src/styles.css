@@ -153,7 +153,7 @@ select {
 .phase-controls {
   margin-top: 0.9rem;
   display: grid;
-  grid-template-columns: repeat(6, minmax(100px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
   gap: 0.5rem;
 }
 
@@ -281,7 +281,7 @@ select {
 
 @media (max-width: 960px) {
   .phase-controls {
-    grid-template-columns: repeat(3, minmax(110px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
   }
 
   .split-view,

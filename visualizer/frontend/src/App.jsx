@@ -8,6 +8,7 @@ const PHASES = [
   { id: 'semantic', label: 'Semantic' },
   { id: 'ir', label: 'IR (TAC)' },
   { id: 'opt', label: 'Optimized IR' },
+  { id: 'bytecode', label: 'Bytecode' },
   { id: 'code', label: 'Codegen + Run' },
 ]
 
@@ -98,6 +99,9 @@ export default function App() {
     }
     if (activePhase === 'opt') {
       return <PhasePanel title="Optimized TAC" lines={pipeline.optimizedIr} />
+    }
+    if (activePhase === 'bytecode') {
+      return <PhasePanel title="Bytecode Instructions" lines={pipeline.bytecodeInstructions} />
     }
     if (activePhase === 'code') {
       return <PhasePanel title="Pseudo Assembly" lines={pipeline.finalCode} />
